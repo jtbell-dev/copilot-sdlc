@@ -1,0 +1,31 @@
+# JSON Schema expressed as YAML; draft 2020-12.
+$schema: https://json-schema.org/draft/2020-12/schema
+$title: specification output
+type: object
+required: [schema_version, run_id, skill, status, inputs, data]
+additionalProperties: false
+properties:
+  schema_version:
+    const: '1.0'
+  run_id:
+    type: string
+    minLength: 1
+  skill:
+    const: specification
+  status:
+    enum: [completed, blocked, failed]
+  inputs:
+    type: array
+    items:
+      type: string
+  data:
+    type: object
+    required: [behaviors, acceptance_criteria, edge_cases]
+    additionalProperties: false
+    properties:
+      behaviors:
+        type: array
+      acceptance_criteria:
+        type: array
+      edge_cases:
+        type: array

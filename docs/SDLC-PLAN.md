@@ -1,6 +1,6 @@
 # SDLC Iteration Plan
 
-Each iteration is one small experiment: write the instructions, run them, observe, then decide what to change. The owner writes all skill, evaluator, and orchestrator content (see `.github/AGENTS.md`); Copilot advises only.
+Each iteration is one small experiment: write the instructions, run them, observe, then decide what to change. The owner writes all skill, evaluator, and orchestrator content (see `AGENTS.md`); Copilot advises only.
 
 ## Principles
 

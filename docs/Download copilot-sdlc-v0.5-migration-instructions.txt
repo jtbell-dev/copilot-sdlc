@@ -1,0 +1,98 @@
+TASK: Migrate this repository to GitHub Copilot-native agents and skills (v0.5).
+
+Work directly in the currently opened repository using VS Code Agent mode. Inspect existing files before changing anything. Preserve unrelated content, existing RTCC instructions, YAML contracts, evaluation criteria, telemetry, and example artifacts. Do not implement an orchestration runtime as part of this migration.
+
+1. MOVE CUSTOM AGENTS
+
+Before (if present):
+  agents/orchestrator/AGENT.md
+  agents/evaluator/AGENT.md
+
+After:
+  .github/agents/orchestrator.agent.md
+  .github/agents/evaluator.agent.md
+
+Use GitHub Copilot-supported custom-agent YAML frontmatter (at minimum name and description), preserving the existing Role, Task, Context, Constraints, Output Format, and Decision Rules sections. Preserve substantive instructions rather than overwriting them with examples. Do not invent tool permissions or agent functionality. Remove old copies only after successful migration.
+
+Example frontmatter:
+---
+name: orchestrator
+description: Coordinate SDLC skill execution, gates, context, recovery, and telemetry.
+---
+
+2. MOVE ALL SEVEN SKILLS TO A DOCUMENTED DISCOVERY ROOT
+
+Before:
+  skills/software/requirements/SKILL.md
+  skills/software/specification/SKILL.md
+  skills/software/design/SKILL.md
+  skills/software/tasks/SKILL.md
+  skills/software/implement/SKILL.md
+  skills/software/verify/SKILL.md
+  skills/software/review/SKILL.md
+
+After:
+  .github/skills/software-requirements/SKILL.md
+  .github/skills/software-specification/SKILL.md
+  .github/skills/software-design/SKILL.md
+  .github/skills/software-tasks/SKILL.md
+  .github/skills/software-implement/SKILL.md
+  .github/skills/software-verify/SKILL.md
+  .github/skills/software-review/SKILL.md
+
+Move each associated evaluation file into the SAME skill directory, renaming it to match the new skill name:
+  .github/skills/software-requirements/software-requirements-ec.md
+  .github/skills/software-specification/software-specification-ec.md
+  .github/skills/software-design/software-design-ec.md
+  .github/skills/software-tasks/software-tasks-ec.md
+  .github/skills/software-implement/software-implement-ec.md
+  .github/skills/software-verify/software-verify-ec.md
+  .github/skills/software-review/software-review-ec.md
+
+Do not leave the skills nested under an extra 'software/' level within .github/skills. Keep each skill as a direct child directory of .github/skills.
+
+3. UPDATE SKILL FRONTMATTER
+
+Ensure each SKILL.md has valid YAML frontmatter with:
+- name: the unique, lowercase, hyphenated skill folder name (e.g. software-requirements)
+- description: a concise statement of what the skill does AND when Copilot should use it
+
+Example:
+---
+name: software-requirements
+description: Extract requirements for new software or application changes. Use when converting a business request into structured requirements.
+---
+
+Retain each skill's RTCC sections and its existing YAML output format. Do not replace existing instructions with generic examples. Keep schema filenames in contracts/software/ unchanged unless a real reference requires adjustment. The skill name in the output YAML contract may remain the original stage identifier (e.g. requirements); distinguish the Copilot discovery name from the pipeline stage ID.
+
+4. UPDATE REFERENCES CONSISTENTLY
+
+Update pipeline.yaml to version '0.5'. Change agent paths to:
+  agents:
+    orchestrator: .github/agents/orchestrator.agent.md
+    evaluator: .github/agents/evaluator.agent.md
+
+Preserve the seven pipeline stage identifiers and their sequence, state machine, retry limits, and approval gates. If adding a skill directory mapping is necessary, do so explicitly without changing the existing stage identifiers.
+
+Update README.md, root AGENTS.md, and any other references to old agent/skill locations or evaluation file names. Keep root AGENTS.md as shared repository guidance. Do not add a redundant .github/copilot-instructions.md. Do not change unrelated source files.
+
+5. VALIDATE
+
+- Confirm exactly seven skill directories, each with SKILL.md and its matching *-ec.md.
+- Confirm both custom-agent files exist in .github/agents/.
+- Parse/check YAML frontmatter, pipeline.yaml, and existing YAML schemas.
+- Check every local path reference and search for stale old paths.
+- Compare migrated skill and agent instructions to the originals to ensure no substantive content was lost.
+- Confirm no unrelated changes or duplicate definitions remain.
+- In VS Code with the Copilot harness, inspect Chat: Open Customizations > Skills and Agents to verify discovery. If this cannot be verified programmatically, state that manual verification is still needed; do not claim success without observing it.
+
+IMPORTANT LIMITATIONS
+
+Native discovery of skills and agents does not automatically execute pipeline.yaml, enforce evaluation gates, or collect telemetry. Do not claim these capabilities work unless independently implemented and tested.
+
+When complete, summarize the files moved/renamed, references updated, validations performed, and remaining limitations. Make the changes rather than merely proposing them.
+
+Documentation:
+https://docs.github.com/copilot/how-tos/use-copilot-agents/coding-agent/create-skills
+https://code.visualstudio.com/docs/agent-customization/agent-skills
+https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference

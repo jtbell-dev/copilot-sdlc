@@ -11,7 +11,7 @@ Each iteration is one small experiment: write the instructions, run them, observ
 
 ## Iteration 0: Baseline (setup only)
 
-- Copy v0.4 to the working location; merge the v0.4 `AGENTS.md` content with the author-owned-instructions preference.
+- Copy the latest pipeline snapshot to the working location; merge its `AGENTS.md` content with the author-owned-instructions preference.
 - Settle the `verify.yaml` / `verification.yaml` naming.
 - Pick a small real target: a modest change to an existing app, with a one- or two-sentence request.
 - **Done when:** the folder layout is in place and the target is chosen.

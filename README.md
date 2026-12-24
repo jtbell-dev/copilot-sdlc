@@ -1,4 +1,4 @@
-﻿# copilot-sdlc
+# copilot-sdlc
 AI-driven SDLC implementation
 
 # AI Pipeline: software-development path
@@ -48,7 +48,7 @@ copilot-sdlc/
 
 - **Single responsibility:** each skill owns exactly one transformation and one primary YAML output. In particular, implementation does not evaluate itself.
 - **RTCC:** every `SKILL.md` and `*.agent.md` contains editable one-line placeholders for Role, Task, Context, and Constraints. Fill these incrementally rather than building large prompts up front.
-- **Contract-driven:** outputs are YAML, validated against JSON Schema expressed in YAML under `contracts/software/`. A common envelope carries `schema_version`, `run_id`, `skill`, `status`, `inputs`, and `data`.
+- **Contract-driven:** outputs are YAML, validated against JSON Schema expressed in YAML under `contracts/software/`. A common envelope carries `schema_version`, `run_id`, `skill`, `inputs`, and `data`.
 - **Separation of concerns:** evaluation criteria live in `software-{verb}-{output}-ec.md`, adjacent to the skill; execution telemetry is stored per run.
 - **Future extensibility:** `.github/skills/software-*` and `contracts/software/` are one domain path. Future domain paths can be added without changing this path. The pipeline/orchestrator should stay domain-neutral.
 - **Smallest viable workflow:** no mandatory security, documentation, deployment, or performance sub-agents yet. The review stage can flag these needs.
@@ -108,7 +108,7 @@ Introduce these only when telemetry justifies additional complexity. Keep agents
 
 | Order | Skill | Primary input | Primary output | Sole responsibility |
 |---|---|---|---|---|
-| 1 | `software-extract-requirements` | `input/request.md` | `requirements.yaml` | Capture business goals and needs |
+| 1 | `software-extract-requirements` | `input/request.md` | `requirements.yaml` | Capture business needs as requirements |
 | 2 | `software-define-specification` | `requirements.yaml` | `specification.yaml` | Define observable, testable behavior |
 | 3 | `software-define-design` | `specification.yaml` and relevant repository context | `design.yaml` | Define the technical approach |
 | 4 | `software-decompose-tasks` | `design.yaml` | `tasks.yaml` | Break design into implementable units |
@@ -133,21 +133,24 @@ Introduce these only when telemetry justifies additional complexity. Keep agents
 
 ## Suggested output envelope
 
+Shown for `requirements.yaml`; other outputs follow the same envelope, and most also carry a run-level `status` (`completed`, `blocked`, or `failed`).
+
 ```yaml
 schema_version: '1.0'
 run_id: '<run-id>'
 skill: software-extract-requirements
-status: completed
 inputs:
-  - input/request.md
+  - runs/<run-id>/input/request.md
 data:
-  goals: []
-  requirements: []
-  assumptions: []
-  open_questions: []
+  requirements:
+    - id: REQ-0001
+      description: '<brief description, 10 words or fewer>'
+      status: incomplete   # completed | incomplete | failed
+      assumptions: []
+      open_questions: []
 ```
 
-Use stable references such as `REQ-001`, `SPEC-001`, and `TASK-001` within data entries as the contracts become more specific. Preserve traceability from business intent to acceptance criteria, implementation, and tests. An unresolved question or insufficient evidence should be explicit; never fabricate missing context.
+Use stable references such as `REQ-0001`, `SPEC-001`, and `TASK-001` within data entries as the contracts become more specific. Preserve traceability from business intent to acceptance criteria, implementation, and tests. An unresolved question or insufficient evidence should be explicit; never fabricate missing context.
 
 ## Evaluation and observability
 

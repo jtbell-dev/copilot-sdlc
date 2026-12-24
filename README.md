@@ -19,15 +19,17 @@ copilot-sdlc/
       orchestrator.agent.md
       evaluator.agent.md
     skills/
-      software-requirements/   (SKILL.md, software-requirements-ec.md)
-      software-specification/  (SKILL.md, software-specification-ec.md)
-      software-design/         (SKILL.md, software-design-ec.md)
-      software-tasks/          (SKILL.md, software-tasks-ec.md)
-      software-implement/      (SKILL.md, software-implement-ec.md)
-      software-verify/         (SKILL.md, software-verify-ec.md)
-      software-review/         (SKILL.md, software-review-ec.md)
+      software-extract-requirements/        (SKILL.md, software-extract-requirements-ec.md)
+      software-define-specification/        (SKILL.md, software-define-specification-ec.md)
+      software-define-design/               (SKILL.md, software-define-design-ec.md)
+      software-decompose-tasks/             (SKILL.md, software-decompose-tasks-ec.md)
+      software-implement-implementation/    (SKILL.md, software-implement-implementation-ec.md)
+      software-verify-verification/         (SKILL.md, software-verify-verification-ec.md)
+      software-assess-review/               (SKILL.md, software-assess-review-ec.md)
   contracts/
-    software/                  (one <stage>.schema.yaml per stage)
+    software/                  (one <output>.schema.yaml per output)
+  scripts/
+    check-naming.ps1           (enforces the naming convention)
   runs/
     example/                   (placeholder artifacts)
   docs/                        (SDLC-PLAN.md, earlier pipeline snapshots, migration notes)
@@ -37,7 +39,8 @@ copilot-sdlc/
 - `.github/agents/*.agent.md` defines native GitHub Copilot custom agents.
 - `SKILL.md` defines each skill's responsibility.
 - `*-ec.md` defines independent evaluation criteria for each skill, stored beside its `SKILL.md`.
-- Skill directory names (for example `software-requirements`) are the Copilot discovery names. Pipeline stage IDs (for example `requirements`) are unchanged and map to skill directories in `pipeline.yaml`.
+- Skill directory names (for example `software-extract-requirements`) are the Copilot discovery names and follow `software-{verb}-{output}`. Pipeline step IDs equal the output name (for example `requirements`) and map to skill directories in `pipeline.yaml`.
+- Each skill's artifact is `{output}.yaml`, validated by `contracts/software/{output}.schema.yaml`, and its criteria file is `software-{verb}-{output}-ec.md`. Run `scripts/check-naming.ps1` to verify.
 - `pipeline.yaml` describes the intended orchestration contract, not a working execution engine.
 - `docs/` holds the iteration plan and archived earlier versions of the scaffold; these are reference material, not part of the active pipeline.
 
@@ -46,7 +49,7 @@ copilot-sdlc/
 - **Single responsibility:** each skill owns exactly one transformation and one primary YAML output. In particular, implementation does not evaluate itself.
 - **RTCC:** every `SKILL.md` and `*.agent.md` contains editable one-line placeholders for Role, Task, Context, and Constraints. Fill these incrementally rather than building large prompts up front.
 - **Contract-driven:** outputs are YAML, validated against JSON Schema expressed in YAML under `contracts/software/`. A common envelope carries `schema_version`, `run_id`, `skill`, `status`, `inputs`, and `data`.
-- **Separation of concerns:** evaluation criteria live in `software-{stage}-ec.md`, adjacent to the skill; execution telemetry is stored per run.
+- **Separation of concerns:** evaluation criteria live in `software-{verb}-{output}-ec.md`, adjacent to the skill; execution telemetry is stored per run.
 - **Future extensibility:** `.github/skills/software-*` and `contracts/software/` are one domain path. Future domain paths can be added without changing this path. The pipeline/orchestrator should stay domain-neutral.
 - **Smallest viable workflow:** no mandatory security, documentation, deployment, or performance sub-agents yet. The review stage can flag these needs.
 
@@ -54,7 +57,7 @@ copilot-sdlc/
 
 - **`AGENTS.md` (repository root):** shared architectural, RTCC, contract, evaluation, telemetry, and execution rules for coding agents working on this project.
 - **`.github/agents/<name>.agent.md`:** native GitHub Copilot custom-agent definitions with agent-specific RTCC. Discoverability in Copilot does not imply a pipeline runner exists.
-- **`.github/skills/software-<stage>/SKILL.md`:** skill-specific RTCC and YAML output contract.
+- **`.github/skills/software-{verb}-{output}/SKILL.md`:** skill-specific RTCC and YAML output contract.
 - **`README.md`:** human-oriented intent, structure, and operating guidance.
 
 Keep shared rules at the root, specific behavior close to its owner, and avoid duplicate instructions. Add nested `AGENTS.md` files only if a domain or subproject truly needs different guidance. A runner must still invoke the agents and skills and apply the gates; this scaffold does not implement that runtime.
@@ -77,14 +80,14 @@ Two agent definitions are now included, with the same concise RTCC placeholders 
 | Agent | Responsibility | Explicit boundary |
 |---|---|---|
 | `.github/agents/orchestrator.agent.md` | Manage run state, choose the next configured skill, provide only relevant context, apply schema/evaluation gates, log events, and coordinate bounded recovery and approvals. | Must not invent or rewrite business requirements, implement code itself, or override failed gates. |
-| `.github/agents/evaluator.agent.md` | Independently assess each output against the skill's adjacent `software-{stage}-ec.md`, producing findings and pass/fail evidence. | Must not edit the output under evaluation or alter criteria to force a pass. |
+| `.github/agents/evaluator.agent.md` | Independently assess each output against the skill's adjacent `software-{verb}-{output}-ec.md`, producing findings and pass/fail evidence. | Must not edit the output under evaluation or alter criteria to force a pass. |
 
 **Skills do the transformations; agents coordinate and judge them.** Neither agent replaces the seven existing skill contracts. `pipeline.yaml` identifies the agents and a proposed maximum of two correction attempts; this is a design configuration, not an executable Copilot agent API.
 
 ### Execution flow
 
 1. Orchestrator starts a run and selects the next skill in `pipeline.yaml`.
-2. Skill consumes its declared inputs and writes its YAML artifact (plus actual source changes for `implement`).
+2. Skill consumes its declared inputs and writes its YAML artifact (plus actual source changes for `software-implement-implementation`).
 3. Deterministic schema validation runs first. Invalid outputs stop progression.
 4. Evaluator reads the artifact and the corresponding `-ec.md`, then records findings in `evaluations.yaml`.
 5. Orchestrator records telemetry, advances only on a passing gate, or stops/requests clarification.
@@ -105,13 +108,13 @@ Introduce these only when telemetry justifies additional complexity. Keep agents
 
 | Order | Skill | Primary input | Primary output | Sole responsibility |
 |---|---|---|---|---|
-| 1 | requirements | `input/request.md` | `requirements.yaml` | Capture business goals and needs |
-| 2 | specification | `requirements.yaml` | `specification.yaml` | Define observable, testable behavior |
-| 3 | design | `specification.yaml` and relevant repository context | `design.yaml` | Define the technical approach |
-| 4 | tasks | `design.yaml` | `tasks.yaml` | Break design into implementable units |
-| 5 | implement | `tasks.yaml` and source repository | Source changes plus `implementation.yaml` | Execute the changes |
-| 6 | verify | `specification.yaml`, code changes, tests | `verify.yaml` | Record validation evidence |
-| 7 | review | Design, changes, verification | `review.yaml` | Assess readiness and remaining risks |
+| 1 | `software-extract-requirements` | `input/request.md` | `requirements.yaml` | Capture business goals and needs |
+| 2 | `software-define-specification` | `requirements.yaml` | `specification.yaml` | Define observable, testable behavior |
+| 3 | `software-define-design` | `specification.yaml` and relevant repository context | `design.yaml` | Define the technical approach |
+| 4 | `software-decompose-tasks` | `design.yaml` | `tasks.yaml` | Break design into implementable units |
+| 5 | `software-implement-implementation` | `tasks.yaml` and source repository | Source changes plus `implementation.yaml` | Execute the changes |
+| 6 | `software-verify-verification` | `specification.yaml`, code changes, tests | `verification.yaml` | Record validation evidence |
+| 7 | `software-assess-review` | Design, changes, verification | `review.yaml` | Assess readiness and remaining risks |
 
 `pipeline.yaml` describes the intended sequence, not a native Copilot execution format. Supply a runner or compatible Copilot agent host to interpret the two agent definitions, invoke skills, validate contracts, apply gates, and emit telemetry. Paths in `SKILL.md` are relative to the repository root; adjust them for the eventual Copilot skills host.
 
@@ -119,9 +122,9 @@ Introduce these only when telemetry justifies additional complexity. Keep agents
 
 - `AGENTS.md`: shared repository-wide coding-agent guidance.
 - `.github/agents/<name>.agent.md`: concise coordination or evaluation agent definition.
-- `.github/skills/software-<stage>/SKILL.md`: minimal skill definition and RTCC placeholders.
-- `.github/skills/software-<stage>/software-<stage>-ec.md`: evaluation-criteria placeholder, maintained separately from skill instructions.
-- `contracts/software/<name>.schema.yaml`: minimal machine-readable output contract. Schemas currently require an envelope and named data arrays, intentionally leaving item shapes flexible for iteration.
+- `.github/skills/software-{verb}-{output}/SKILL.md`: minimal skill definition and RTCC placeholders.
+- `.github/skills/software-{verb}-{output}/software-{verb}-{output}-ec.md`: evaluation-criteria placeholder, maintained separately from skill instructions.
+- `contracts/software/{output}.schema.yaml`: minimal machine-readable output contract. Schemas currently require an envelope and named data arrays, intentionally leaving item shapes flexible for iteration.
 - `runs/<run-id>/input/`: initial request and optional supporting inputs.
 - `runs/<run-id>/output/`: structured skill artifacts; implementation code changes live in the target source repository, not these manifests.
 - `runs/<run-id>/telemetry/events.jsonl`: append-only execution events, one compact JSON object per line.
@@ -133,7 +136,7 @@ Introduce these only when telemetry justifies additional complexity. Keep agents
 ```yaml
 schema_version: '1.0'
 run_id: '<run-id>'
-skill: requirements
+skill: software-extract-requirements
 status: completed
 inputs:
   - input/request.md
@@ -153,8 +156,8 @@ Each skill should be evaluated against its own `-ec.md` criteria after execution
 ```yaml
 run_id: '<run-id>'
 evaluations:
-  - skill: requirements
-    criteria_file: software-requirements-ec.md
+  - skill: software-extract-requirements
+    criteria_file: software-extract-requirements-ec.md
     passed: true
     findings: []
 ```
@@ -162,7 +165,7 @@ evaluations:
 Proposed JSONL event shape (one line per event in the actual file):
 
 ```json
-{"timestamp":"<ISO-8601>","run_id":"<run-id>","skill":"requirements","skill_version":"0.1","event":"skill.completed","duration_ms":1200,"input_tokens":850,"output_tokens":310,"estimated_cost_usd":null,"schema_valid":true,"evaluation_passed":true,"attempt":1}
+{"timestamp":"<ISO-8601>","run_id":"<run-id>","skill":"software-extract-requirements","skill_version":"0.1","event":"skill.completed","duration_ms":1200,"input_tokens":850,"output_tokens":310,"estimated_cost_usd":null,"schema_valid":true,"evaluation_passed":true,"attempt":1}
 ```
 
 The event above is **illustrative**, not a measured execution. Record token counts, duration, and cost only when observable; otherwise use `null` or omit the metric. Avoid storing secrets, raw prompts, customer data, or sensitive code in telemetry. Retain input/output identifiers or hashes where possible. Track failure rate, evaluation pass rate, duration, token usage, retry counts, and downstream rework by skill/version.

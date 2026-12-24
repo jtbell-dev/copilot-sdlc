@@ -1,6 +1,6 @@
 ---
-name: software-verify
-description: Verify implementation against the specification. Use when recording validation evidence for implemented changes.
+name: software-define-specification
+description: Define testable application behavior. Use when turning requirements into observable, testable specifications.
 ---
 
 # Role
@@ -16,4 +16,4 @@ TODO: Specify required input artifacts, repository context, and exclusions.
 TODO: Define boundaries and prohibited behavior.
 
 # Output Format
-YAML conforming to `contracts/software/verify.schema.yaml`.
+YAML conforming to `contracts/software/specification.schema.yaml`.

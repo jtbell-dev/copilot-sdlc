@@ -1,6 +1,6 @@
 schema_version: '1.0'
 run_id: example
-skill: tasks
+skill: software-decompose-tasks
 status: blocked
 inputs: []
 data:

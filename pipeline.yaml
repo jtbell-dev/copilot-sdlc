@@ -7,17 +7,17 @@ steps:
   - specification
   - design
   - tasks
-  - implement
-  - verify
+  - implementation
+  - verification
   - review
 skills:
-  requirements: .github/skills/software-requirements
-  specification: .github/skills/software-specification
-  design: .github/skills/software-design
-  tasks: .github/skills/software-tasks
-  implement: .github/skills/software-implement
-  verify: .github/skills/software-verify
-  review: .github/skills/software-review
+  requirements: .github/skills/software-extract-requirements
+  specification: .github/skills/software-define-specification
+  design: .github/skills/software-define-design
+  tasks: .github/skills/software-decompose-tasks
+  implementation: .github/skills/software-implement-implementation
+  verification: .github/skills/software-verify-verification
+  review: .github/skills/software-assess-review
 defaults:
   evaluate: true
   telemetry: true

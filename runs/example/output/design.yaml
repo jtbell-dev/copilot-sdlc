@@ -1,6 +1,6 @@
 schema_version: '1.0'
 run_id: example
-skill: design
+skill: software-define-design
 status: blocked
 inputs: []
 data:

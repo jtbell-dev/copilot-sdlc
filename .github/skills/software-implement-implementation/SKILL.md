@@ -1,6 +1,6 @@
 ---
-name: software-requirements
-description: Extract business requirements from a request. Use when converting a business request into structured requirements.
+name: software-implement-implementation
+description: Implement the defined tasks in source code. Use when executing a task list as actual source changes.
 ---
 
 # Role
@@ -16,4 +16,4 @@ TODO: Specify required input artifacts, repository context, and exclusions.
 TODO: Define boundaries and prohibited behavior.
 
 # Output Format
-YAML conforming to `contracts/software/requirements.schema.yaml`.
+YAML conforming to `contracts/software/implementation.schema.yaml`.

@@ -1,6 +1,6 @@
 ---
-name: software-implement
-description: Implement the defined tasks in source code. Use when executing a task list as actual source changes.
+name: software-assess-review
+description: Assess readiness and unresolved risks. Use when judging whether verified changes are ready and what risks remain.
 ---
 
 # Role
@@ -16,4 +16,4 @@ TODO: Specify required input artifacts, repository context, and exclusions.
 TODO: Define boundaries and prohibited behavior.
 
 # Output Format
-YAML conforming to `contracts/software/implement.schema.yaml`.
+YAML conforming to `contracts/software/review.schema.yaml`.

@@ -12,6 +12,12 @@
 - Keep orchestration separate from skill execution.
 - Prefer domain-agnostic infrastructure.
 
+## Naming
+- Skills are named `software-{verb}-{output}` (directory and `name:` match), for example `software-verify-verification`.
+- A skill's artifact is `{output}.yaml`, validated by `contracts/software/{output}.schema.yaml`; its criteria file is `software-{verb}-{output}-ec.md`.
+- Pipeline step IDs equal `{output}`; the artifact's `skill:` field holds the full skill name.
+- Run `scripts/check-naming.ps1` after adding or renaming skills, schemas, or artifacts.
+
 ## Instructions
 - Use RTCC: Role, Task, Context, Constraints.
 - Keep instructions concise and explicit.

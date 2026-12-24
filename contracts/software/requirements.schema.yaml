@@ -11,7 +11,7 @@ properties:
     type: string
     minLength: 1
   skill:
-    const: requirements
+    const: software-extract-requirements
   status:
     enum: [completed, blocked, failed]
   inputs:

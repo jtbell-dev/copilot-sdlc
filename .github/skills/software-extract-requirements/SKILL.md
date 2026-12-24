@@ -1,6 +1,6 @@
 ---
-name: software-specification
-description: Define testable application behavior. Use when turning requirements into observable, testable specifications.
+name: software-extract-requirements
+description: Extract business requirements from a request. Use when converting a business request into structured requirements.
 ---
 
 # Role
@@ -16,4 +16,4 @@ TODO: Specify required input artifacts, repository context, and exclusions.
 TODO: Define boundaries and prohibited behavior.
 
 # Output Format
-YAML conforming to `contracts/software/specification.schema.yaml`.
+YAML conforming to `contracts/software/requirements.schema.yaml`.

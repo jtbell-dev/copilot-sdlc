@@ -1,6 +1,6 @@
 schema_version: '1.0'
 run_id: example
-skill: requirements
+skill: software-extract-requirements
 status: blocked
 inputs: []
 data:

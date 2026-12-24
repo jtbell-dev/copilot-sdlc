@@ -1,6 +1,6 @@
 schema_version: '1.0'
 run_id: example
-skill: review
+skill: software-assess-review
 status: blocked
 inputs: []
 data:

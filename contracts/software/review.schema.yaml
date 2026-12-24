@@ -11,7 +11,7 @@ properties:
     type: string
     minLength: 1
   skill:
-    const: review
+    const: software-assess-review
   status:
     enum: [completed, blocked, failed]
   inputs:

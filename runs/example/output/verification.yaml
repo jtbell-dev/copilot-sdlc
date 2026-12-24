@@ -1,6 +1,6 @@
 schema_version: '1.0'
 run_id: example
-skill: verify
+skill: software-verify-verification
 status: blocked
 inputs: []
 data:

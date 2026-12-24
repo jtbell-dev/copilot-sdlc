@@ -1,6 +1,6 @@
 ---
-name: software-design
-description: Define a technical change approach. Use when turning a specification into a technical design for a new application or a change to an existing one.
+name: software-verify-verification
+description: Verify implementation against the specification. Use when recording validation evidence for implemented changes.
 ---
 
 # Role
@@ -16,4 +16,4 @@ TODO: Specify required input artifacts, repository context, and exclusions.
 TODO: Define boundaries and prohibited behavior.
 
 # Output Format
-YAML conforming to `contracts/software/design.schema.yaml`.
+YAML conforming to `contracts/software/verification.schema.yaml`.

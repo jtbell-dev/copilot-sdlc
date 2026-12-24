@@ -1,5 +1,5 @@
 ---
-name: software-tasks
+name: software-decompose-tasks
 description: Decompose design into implementable tasks. Use when breaking a technical design into discrete, ordered implementation tasks.
 ---
 

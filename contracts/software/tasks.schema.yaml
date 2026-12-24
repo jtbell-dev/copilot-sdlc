@@ -11,7 +11,7 @@ properties:
     type: string
     minLength: 1
   skill:
-    const: tasks
+    const: software-decompose-tasks
   status:
     enum: [completed, blocked, failed]
   inputs:

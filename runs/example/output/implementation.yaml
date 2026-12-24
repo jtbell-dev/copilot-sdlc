@@ -1,6 +1,6 @@
 schema_version: '1.0'
 run_id: example
-skill: implement
+skill: software-implement-implementation
 status: blocked
 inputs: []
 data:

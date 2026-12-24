@@ -1,0 +1,3 @@
+# Runtime artifacts may contain confidential source material.
+/runs/*
+!/runs/example/

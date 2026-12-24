@@ -1,0 +1,22 @@
+name: software-development
+version: '0.3'
+agents:
+  orchestrator: agents/orchestrator/AGENT.md
+  evaluator: agents/evaluator/AGENT.md
+steps:
+  - requirements
+  - specification
+  - design
+  - tasks
+  - implement
+  - verify
+  - review
+defaults:
+  evaluate: true
+  telemetry: true
+  output_format: yaml
+  max_correction_attempts: 2
+on_failure: stop
+approval_required_for:
+  - deployment
+  - destructive_changes

@@ -1,0 +1,10 @@
+schema_version: '1.0'
+run_id: example
+skill: design
+status: blocked
+inputs: []
+data:
+  components: []
+  changes: []
+  decisions: []
+  risks: []

@@ -1,0 +1,31 @@
+# JSON Schema expressed as YAML; draft 2020-12.
+$schema: https://json-schema.org/draft/2020-12/schema
+$title: review output
+type: object
+required: [schema_version, run_id, skill, status, inputs, data]
+additionalProperties: false
+properties:
+  schema_version:
+    const: '1.0'
+  run_id:
+    type: string
+    minLength: 1
+  skill:
+    const: review
+  status:
+    enum: [completed, blocked, failed]
+  inputs:
+    type: array
+    items:
+      type: string
+  data:
+    type: object
+    required: [findings, unresolved_risks, decision]
+    additionalProperties: false
+    properties:
+      findings:
+        type: array
+      unresolved_risks:
+        type: array
+      decision:
+        type: array

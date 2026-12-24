@@ -1,0 +1,10 @@
+schema_version: '1.0'
+run_id: example
+skill: requirements
+status: blocked
+inputs: []
+data:
+  goals: []
+  requirements: []
+  assumptions: []
+  open_questions: []

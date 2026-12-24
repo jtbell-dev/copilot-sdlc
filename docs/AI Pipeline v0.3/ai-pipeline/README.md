@@ -1,0 +1,139 @@
+# AI Pipeline: software-development path (v0.3)
+
+A bare-bones, AI-driven software development lifecycle built from small Copilot skills coordinated by two minimal agents. This repository is a **starter scaffold**, not an executable orchestration engine. The intent is an organic flow from a business request to a new application or a targeted modification of an existing one, with structured artifacts, independent evaluation, and simple observability.
+
+## Design goals
+
+- **Single responsibility:** each skill owns exactly one transformation and one primary YAML output. In particular, implementation does not evaluate itself.
+- **RTCC:** every `SKILL.md` and `AGENT.md` contains editable one-line placeholders for Role, Task, Context, and Constraints. Fill these incrementally rather than building large prompts up front.
+- **Contract-driven:** outputs are YAML, validated against JSON Schema expressed in YAML under `contracts/software/`. A common envelope carries `schema_version`, `run_id`, `skill`, `status`, `inputs`, and `data`.
+- **Separation of concerns:** evaluation criteria live in `{skill-name}-ec.md`, adjacent to the skill; execution telemetry is stored per run.
+- **Future extensibility:** `skills/software/` and `contracts/software/` are one domain path. Future domain paths can be added without changing this path. The pipeline/orchestrator should stay domain-neutral.
+- **Smallest viable workflow:** no mandatory security, documentation, deployment, or performance sub-agents yet. The review stage can flag these needs.
+
+## Instruction hierarchy
+
+- **`AGENTS.md` (repository root):** shared architectural, RTCC, contract, evaluation, telemetry, and execution rules for coding agents working on this project.
+- **`agents/<name>/AGENT.md` (singular):** custom, agent-specific RTCC definitions used by the planned pipeline runner. These files are not universally auto-discovered as agent configurations.
+- **`skills/software/<name>/SKILL.md`:** skill-specific RTCC and YAML output contract.
+- **`README.md`:** human-oriented intent, structure, and operating guidance.
+
+Keep shared rules at the root, specific behavior close to its owner, and avoid duplicate instructions. Add nested `AGENTS.md` files only if a domain or subproject truly needs different guidance. The runtime must explicitly load the custom `AGENT.md` definitions; this scaffold does not implement that runtime.
+
+## Agents: coordination without skill bloat
+
+Two agent definitions are now included, with the same concise RTCC placeholders as skills:
+
+| Agent | Responsibility | Explicit boundary |
+|---|---|---|
+| `agents/orchestrator/AGENT.md` | Manage run state, choose the next configured skill, provide only relevant context, apply schema/evaluation gates, log events, and coordinate bounded recovery and approvals. | Must not invent or rewrite business requirements, implement code itself, or override failed gates. |
+| `agents/evaluator/AGENT.md` | Independently assess each output against the skill's adjacent `{skill-name}-ec.md`, producing findings and pass/fail evidence. | Must not edit the output under evaluation or alter criteria to force a pass. |
+
+**Skills do the transformations; agents coordinate and judge them.** Neither agent replaces the seven existing skill contracts. `pipeline.yaml` identifies the agents and a proposed maximum of two correction attempts; this is a design configuration, not an executable Copilot agent API.
+
+### Execution flow
+
+1. Orchestrator starts a run and selects the next skill in `pipeline.yaml`.
+2. Skill consumes its declared inputs and writes its YAML artifact (plus actual source changes for `implement`).
+3. Deterministic schema validation runs first. Invalid outputs stop progression.
+4. Evaluator reads the artifact and the corresponding `-ec.md`, then records findings in `evaluations.yaml`.
+5. Orchestrator records telemetry, advances only on a passing gate, or stops/requests clarification.
+6. On verification failure, orchestrator may return findings to implementation for up to two controlled corrections, then rerun verification. Every attempt is recorded.
+7. Deployment and destructive operations require human approval; a `review` decision is not permission to deploy.
+
+Keep evaluation criteria independently editable and ensure the evaluator has access to the correct skill version and artifact. Never claim a skill was invoked, a change applied, or a metric measured unless it actually occurred.
+
+### Future optional agents (not included yet)
+
+- **Requirements analyst:** interactive clarification when ambiguity becomes a measured bottleneck.
+- **Development agent:** multi-step repository navigation and targeted fixes when tool-heavy implementation warrants it.
+- **Improvement analyst:** periodic analysis of failures, latency, token cost, and downstream rework, recommending rather than silently applying skill changes.
+
+Introduce these only when telemetry justifies additional complexity. Keep agents replaceable and skills reusable.
+
+## Pipeline
+
+| Order | Skill | Primary input | Primary output | Sole responsibility |
+|---|---|---|---|---|
+| 1 | requirements | `input/request.md` | `requirements.yaml` | Capture business goals and needs |
+| 2 | specification | `requirements.yaml` | `specification.yaml` | Define observable, testable behavior |
+| 3 | design | `specification.yaml` and relevant repository context | `design.yaml` | Define the technical approach |
+| 4 | tasks | `design.yaml` | `tasks.yaml` | Break design into implementable units |
+| 5 | implement | `tasks.yaml` and source repository | Source changes plus `implementation.yaml` | Execute the changes |
+| 6 | verify | `specification.yaml`, code changes, tests | `verification.yaml` | Record validation evidence |
+| 7 | review | Design, changes, verification | `review.yaml` | Assess readiness and remaining risks |
+
+`pipeline.yaml` describes the intended sequence, not a native Copilot execution format. Supply a runner or compatible Copilot agent host to interpret the two agent definitions, invoke skills, validate contracts, apply gates, and emit telemetry. Paths in `SKILL.md` are relative to the repository root; adjust them for the eventual Copilot skills host.
+
+## Folder conventions
+
+- `AGENTS.md`: shared repository-wide coding-agent guidance.
+- `agents/<name>/AGENT.md`: concise coordination or evaluation agent definition.
+- `skills/software/<name>/SKILL.md`: minimal skill definition and RTCC placeholders.
+- `skills/software/<name>/<name>-ec.md`: one-line evaluation-criteria placeholder, maintained separately from skill instructions.
+- `contracts/software/<name>.schema.yaml`: minimal machine-readable output contract. Schemas currently require an envelope and named data arrays, intentionally leaving item shapes flexible for iteration.
+- `runs/<run-id>/input/`: initial request and optional supporting inputs.
+- `runs/<run-id>/output/`: structured skill artifacts; implementation code changes live in the target source repository, not these manifests.
+- `runs/<run-id>/telemetry/events.jsonl`: append-only execution events, one compact JSON object per line.
+- `runs/<run-id>/telemetry/evaluations.yaml`: evaluation outcomes and findings.
+- `runs/example/`: placeholder artifacts, **not real execution results**. The empty JSONL file is intentional.
+
+## Suggested output envelope
+
+```yaml
+schema_version: '1.0'
+run_id: '<run-id>'
+skill: requirements
+status: completed
+inputs:
+  - input/request.md
+data:
+  goals: []
+  requirements: []
+  assumptions: []
+  open_questions: []
+```
+
+Use stable references such as `REQ-001`, `SPEC-001`, and `TASK-001` within data entries as the contracts become more specific. Preserve traceability from business intent to acceptance criteria, implementation, and tests. An unresolved question or insufficient evidence should be explicit; never fabricate missing context.
+
+## Evaluation and observability
+
+Each skill should be evaluated against its own `-ec.md` criteria after execution. Capture both schema validity and semantic quality; a valid YAML file is not automatically a good result. Proposed evaluation entry:
+
+```yaml
+run_id: '<run-id>'
+evaluations:
+  - skill: requirements
+    criteria_file: requirements-ec.md
+    passed: true
+    findings: []
+```
+
+Proposed JSONL event shape (one line per event in the actual file):
+
+```json
+{"timestamp":"<ISO-8601>","run_id":"<run-id>","skill":"requirements","skill_version":"0.1","event":"skill.completed","duration_ms":1200,"input_tokens":850,"output_tokens":310,"estimated_cost_usd":null,"schema_valid":true,"evaluation_passed":true,"attempt":1}
+```
+
+The event above is **illustrative**, not a measured execution. Record token counts, duration, and cost only when observable; otherwise use `null` or omit the metric. Avoid storing secrets, raw prompts, customer data, or sensitive code in telemetry. Retain input/output identifiers or hashes where possible. Track failure rate, evaluation pass rate, duration, token usage, retry counts, and downstream rework by skill/version.
+
+## Workflow and safety
+
+1. Create a unique run directory and write `input/request.md`.
+2. Run skills in the declared order, feeding only the inputs required by each contract.
+3. Validate each YAML output and evaluate it against the adjacent criteria file.
+4. Stop on failed gates; record the reason. Do not silently advance with invalid artifacts.
+5. If verification fails, return findings to implementation for a controlled correction, with a bounded retry policy decided by the orchestrator.
+6. Require human approval for consequential deployments or destructive operations. Do not conflate `review` with deployment.
+
+For new development, design proposes an initial structure. For modifications, it inspects the existing repository and favors minimal changes. `implementation.yaml` describes real source changes and must not claim changes that were not made.
+
+## First iteration checklist
+
+1. Replace RTCC placeholders in each skill and both agents.
+2. Replace each evaluation placeholder with measurable checks.
+3. Tighten schemas to include IDs, references, and evidence fields as real examples emerge.
+4. Build or configure a simple sequential runner implementing the orchestrator/evaluator boundaries, schema validation, bounded retries, and JSONL event logging.
+5. Test with one small change to an existing application, then prioritize improvements using measured failures, latency, cost, and rework.
+
+**Non-goals for v0.3:** full autonomous deployment, a universal domain ontology, elaborate agent hierarchies, and a production observability platform.

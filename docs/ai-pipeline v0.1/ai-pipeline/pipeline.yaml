@@ -1,0 +1,15 @@
+name: software-development
+version: '0.1'
+steps:
+  - requirements
+  - specification
+  - design
+  - tasks
+  - implement
+  - verify
+  - review
+defaults:
+  evaluate: true
+  telemetry: true
+  output_format: yaml
+on_failure: stop

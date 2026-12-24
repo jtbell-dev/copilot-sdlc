@@ -1,7 +1,7 @@
 ﻿# copilot-sdlc
 AI-driven SDLC implementation
 
-# AI Pipeline: software-development path (v0.5)
+# AI Pipeline: software-development path
 
 A bare-bones, AI-driven software development lifecycle built from small Copilot skills coordinated by two minimal agents. This repository is a **starter scaffold**, not an executable orchestration engine. The intent is an organic flow from a business request to a new application or a targeted modification of an existing one, with structured artifacts, independent evaluation, and simple observability.
 
@@ -11,7 +11,9 @@ A bare-bones, AI-driven software development lifecycle built from small Copilot 
 copilot-sdlc/
   AGENTS.md
   README.md
+  LICENSE
   pipeline.yaml
+  .gitignore
   .github/
     agents/
       orchestrator.agent.md
@@ -25,8 +27,10 @@ copilot-sdlc/
       software-verify/         (SKILL.md, software-verify-ec.md)
       software-review/         (SKILL.md, software-review-ec.md)
   contracts/
-    software/
+    software/                  (one <stage>.schema.yaml per stage)
   runs/
+    example/                   (placeholder artifacts)
+  docs/                        (SDLC-PLAN.md, earlier pipeline snapshots, migration notes)
 ```
 
 - `AGENTS.md` provides shared repository guidance.
@@ -35,6 +39,7 @@ copilot-sdlc/
 - `*-ec.md` defines independent evaluation criteria for each skill, stored beside its `SKILL.md`.
 - Skill directory names (for example `software-requirements`) are the Copilot discovery names. Pipeline stage IDs (for example `requirements`) are unchanged and map to skill directories in `pipeline.yaml`.
 - `pipeline.yaml` describes the intended orchestration contract, not a working execution engine.
+- `docs/` holds the iteration plan and archived earlier versions of the scaffold; these are reference material, not part of the active pipeline.
 
 ## Design goals
 
@@ -54,7 +59,7 @@ copilot-sdlc/
 
 Keep shared rules at the root, specific behavior close to its owner, and avoid duplicate instructions. Add nested `AGENTS.md` files only if a domain or subproject truly needs different guidance. A runner must still invoke the agents and skills and apply the gates; this scaffold does not implement that runtime.
 
-## v0.4 framework conventions
+## Framework conventions
 
 - **RTCC** remains the common prompt skeleton for skills and agents. Each skill's Context placeholder now explicitly calls for input artifacts and relevant repository context.
 - **Contract-first design** means YAML handoffs are checked against `contracts/software/*.schema.yaml` before downstream use.
@@ -105,7 +110,7 @@ Introduce these only when telemetry justifies additional complexity. Keep agents
 | 3 | design | `specification.yaml` and relevant repository context | `design.yaml` | Define the technical approach |
 | 4 | tasks | `design.yaml` | `tasks.yaml` | Break design into implementable units |
 | 5 | implement | `tasks.yaml` and source repository | Source changes plus `implementation.yaml` | Execute the changes |
-| 6 | verify | `specification.yaml`, code changes, tests | `verification.yaml` | Record validation evidence |
+| 6 | verify | `specification.yaml`, code changes, tests | `verify.yaml` | Record validation evidence |
 | 7 | review | Design, changes, verification | `review.yaml` | Assess readiness and remaining risks |
 
 `pipeline.yaml` describes the intended sequence, not a native Copilot execution format. Supply a runner or compatible Copilot agent host to interpret the two agent definitions, invoke skills, validate contracts, apply gates, and emit telemetry. Paths in `SKILL.md` are relative to the repository root; adjust them for the eventual Copilot skills host.
@@ -181,4 +186,4 @@ For new development, design proposes an initial structure. For modifications, it
 4. Build or configure a simple sequential runner implementing the orchestrator/evaluator boundaries, schema validation, bounded retries, and JSONL event logging.
 5. Test with one small change to an existing application, then prioritize improvements using measured failures, latency, cost, and rework.
 
-**Non-goals for v0.5:** full autonomous deployment, a universal domain ontology, elaborate agent hierarchies, and a production observability platform.
+**Non-goals:** full autonomous deployment, a universal domain ontology, elaborate agent hierarchies, and a production observability platform.

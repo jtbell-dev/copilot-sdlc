@@ -23,7 +23,7 @@ copilot-sdlc/
       software-define-specification/        (SKILL.md, software-define-specification-ec.md)
       software-define-design/               (SKILL.md, software-define-design-ec.md)
       software-decompose-tasks/             (SKILL.md, software-decompose-tasks-ec.md)
-      software-implement-implementation/    (SKILL.md, software-implement-implementation-ec.md)
+      software-develop-solution/    (SKILL.md, software-develop-solution-ec.md)
       software-verify-verification/         (SKILL.md, software-verify-verification-ec.md)
       software-assess-review/               (SKILL.md, software-assess-review-ec.md)
   contracts/
@@ -87,11 +87,11 @@ Two agent definitions are now included, with the same concise RTCC placeholders 
 ### Execution flow
 
 1. Orchestrator starts a run and selects the next skill in `pipeline.yaml`.
-2. Skill consumes its declared inputs and writes its YAML artifact (plus actual source changes for `software-implement-implementation`).
+2. Skill consumes its declared inputs and writes its YAML artifact (plus actual source changes for `software-develop-solution`).
 3. Deterministic schema validation runs first. Invalid outputs stop progression.
 4. Evaluator reads the artifact and the corresponding `-ec.md`, then records findings in `evaluations.yaml`.
 5. Orchestrator records telemetry, advances only on a passing gate, or stops/requests clarification.
-6. On verification failure, orchestrator may return findings to implementation for up to two controlled corrections, then rerun verification. Every attempt is recorded.
+6. On verification failure, orchestrator may return findings to development for up to two controlled corrections, then rerun verification. Every attempt is recorded.
 7. Deployment and destructive operations require human approval; a `review` decision is not permission to deploy.
 
 Keep evaluation criteria independently editable and ensure the evaluator has access to the correct skill version and artifact. Never claim a skill was invoked, a change applied, or a metric measured unless it actually occurred.
@@ -112,7 +112,7 @@ Introduce these only when telemetry justifies additional complexity. Keep agents
 | 2 | `software-define-specification` | `requirements.yaml` | `specification.yaml` | Define observable, testable behavior |
 | 3 | `software-define-design` | `specification.yaml` and relevant repository context | `design.yaml` | Define the technical approach |
 | 4 | `software-decompose-tasks` | `design.yaml` | `tasks.yaml` | Break design into implementable units |
-| 5 | `software-implement-implementation` | `tasks.yaml` and source repository | Source changes plus `implementation.yaml` | Execute the changes |
+| 5 | `software-develop-solution` | `tasks.yaml` and source repository | Source changes plus `solution.yaml` | Execute the changes |
 | 6 | `software-verify-verification` | `specification.yaml`, code changes, tests | `verification.yaml` | Record validation evidence |
 | 7 | `software-assess-review` | Design, changes, verification | `review.yaml` | Assess readiness and remaining risks |
 
@@ -126,7 +126,7 @@ Introduce these only when telemetry justifies additional complexity. Keep agents
 - `.github/skills/software-{verb}-{output}/software-{verb}-{output}-ec.md`: evaluation-criteria placeholder, maintained separately from skill instructions.
 - `contracts/software/{output}.schema.yaml`: minimal machine-readable output contract. Schemas currently require an envelope and named data arrays, intentionally leaving item shapes flexible for iteration.
 - `runs/<run-id>/input/`: initial request and optional supporting inputs.
-- `runs/<run-id>/output/`: structured skill artifacts; implementation code changes live in the target source repository, not these manifests.
+- `runs/<run-id>/output/`: structured skill artifacts; development code changes live in the target source repository, not these manifests.
 - `runs/<run-id>/telemetry/events.jsonl`: append-only execution events, one compact JSON object per line.
 - `runs/<run-id>/telemetry/evaluations.yaml`: evaluation outcomes and findings.
 - `runs/example/`: placeholder artifacts, **not real execution results**. The empty JSONL file is intentional.
@@ -179,10 +179,10 @@ The event above is **illustrative**, not a measured execution. Record token coun
 2. Run skills in the declared order, feeding only the inputs required by each contract.
 3. Validate each YAML output and evaluate it against the adjacent criteria file.
 4. Stop on failed gates; record the reason. Do not silently advance with invalid artifacts.
-5. If verification fails, return findings to implementation for a controlled correction, with a bounded retry policy decided by the orchestrator.
+5. If verification fails, return findings to development for a controlled correction, with a bounded retry policy decided by the orchestrator.
 6. Require human approval for consequential deployments or destructive operations. Do not conflate `review` with deployment.
 
-For new development, design proposes an initial structure. For modifications, it inspects the existing repository and favors minimal changes. `implementation.yaml` describes real source changes and must not claim changes that were not made.
+For new development, design proposes an initial structure. For modifications, it inspects the existing repository and favors minimal changes. `solution.yaml` describes real source changes and must not claim changes that were not made.
 
 ## First iteration checklist
 

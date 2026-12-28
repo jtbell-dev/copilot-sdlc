@@ -15,7 +15,7 @@
 ## Naming
 - Skills are named `software-{verb}-{output}` (directory and `name:` match), for example `software-verify-verification`.
 - A skill's artifact is `{output}.yaml`, validated by `contracts/software/{output}.schema.yaml`; its criteria file is `software-{verb}-{output}-ec.md`.
-- Pipeline step IDs equal `{output}`; the artifact's `skill:` field holds the full skill name.
+- Pipeline step IDs equal `{output}`, except step `development`, which runs `software-develop-solution` (output `solution`); the artifact's `skill:` field holds the full skill name.
 - Run `scripts/check-naming.ps1` after adding or renaming skills, schemas, or artifacts.
 
 ## Instructions

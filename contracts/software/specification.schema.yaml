@@ -2,7 +2,7 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 $title: specification output
 type: object
-required: [schema_version, run_id, skill, status, inputs, data]
+required: [schema_version, run_id, skill, inputs, errors, data]
 additionalProperties: false
 properties:
   schema_version:
@@ -12,20 +12,103 @@ properties:
     minLength: 1
   skill:
     const: software-define-specification
-  status:
-    enum: [completed, blocked, failed]
   inputs:
+    type: array
+    minItems: 1
+    items:
+      type: string
+  errors:
     type: array
     items:
       type: string
   data:
-    type: object
-    required: [behaviors, acceptance_criteria, edge_cases]
-    additionalProperties: false
-    properties:
-      behaviors:
-        type: array
-      acceptance_criteria:
-        type: array
-      edge_cases:
-        type: array
+    type: array
+    items:
+      type: object
+      required: [requirement_id, description, assumptions, open_questions, acceptance_criteria]
+      additionalProperties: false
+      properties:
+        requirement_id:
+          type: string
+          pattern: ^REQ-\d{4}$
+        description:
+          type: string
+          minLength: 1
+        assumptions:
+          type: array
+          items:
+            type: object
+            required: [assumption, review]
+            additionalProperties: false
+            properties:
+              assumption:
+                type: string
+              review: # human reviewer's response; empty means not yet reviewed
+                type: string
+                default: ''
+              comment:
+                type: string
+        open_questions:
+          type: array
+          items:
+            type: object
+            required: [question, resolution]
+            additionalProperties: false
+            properties:
+              question:
+                type: string
+              resolution:
+                type: string
+        acceptance_criteria:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [id, title, given, when, then, assumptions, open_questions, review]
+            additionalProperties: false
+            properties:
+              id: # unique id for this AC
+                type: string
+                pattern: ^AC-\d{4}$
+              title: # brief title for this AC
+                type: string
+              given: # Initial conditions for this scenario
+                type: string
+              and_given: # secondary conditions for this scenario (if applicable)
+                type: string
+              when: # the action performed in this scenario
+                type: string
+              then: # the primary outcome of this scenario
+                type: string
+              and_then: # the secondary outcome of this scenario (if applicable)
+                type: string
+              assumptions:
+                type: array
+                items:
+                  type: object
+                  required: [assumption, review]
+                  additionalProperties: false
+                  properties:
+                    assumption:
+                      type: string
+                    review: # human reviewer's response; empty means not yet reviewed
+                      type: string
+                      default: ''
+                    comment:
+                      type: string
+              open_questions:
+                type: array
+                items:
+                  type: object
+                  required: [question, resolution]
+                  additionalProperties: false
+                  properties:
+                    question:
+                      type: string
+                    resolution:
+                      type: string
+              review: # human reviewer's response; empty means not yet reviewed
+                type: string
+                default: ''
+                
+            

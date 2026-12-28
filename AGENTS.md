@@ -25,6 +25,7 @@
 - Do not expand responsibilities beyond the assigned task.
 
 ## Contracts
+- AI-proposed behavior may enter artifacts for human confirmation. Behavior a human adds in a review, resolution, comment, or other response is recorded in `PARKING-LOT.md` per `contracts/parking-lot.md` and not carried forward.
 - Prefer YAML for structured outputs.
 - Follow the applicable schema in `contracts/`.
 - Preserve identifiers and traceability between stages.

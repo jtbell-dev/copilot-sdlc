@@ -2,7 +2,7 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 $title: requirements output
 type: object
-required: [schema_version, run_id, skill, inputs, data]
+required: [schema_version, run_id, skill, inputs, errors, data]
 additionalProperties: false
 properties:
   schema_version:
@@ -15,6 +15,10 @@ properties:
   inputs:
     type: array
     minItems: 1
+    items:
+      type: string
+  errors:
+    type: array
     items:
       type: string
   data:
@@ -40,8 +44,25 @@ properties:
             assumptions:
               type: array
               items:
-                type: string
+                type: object
+                required: [assumption, review]
+                additionalProperties: false
+                properties:
+                  assumption:
+                    type: string
+                  review: # human reviewer's response; empty means not yet reviewed
+                    type: string
+                    default: ''
+                  comment:
+                    type: string
             open_questions:
               type: array
               items:
-                type: string
+                type: object
+                required: [question, resolution]
+                additionalProperties: false
+                properties:
+                  question:
+                    type: string
+                  resolution:
+                    type: string

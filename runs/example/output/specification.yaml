@@ -1,9 +1,7 @@
 schema_version: '1.0'
 run_id: example
 skill: software-define-specification
-status: blocked
 inputs: []
+errors: []
 data:
-  behaviors: []
   acceptance_criteria: []
-  edge_cases: []

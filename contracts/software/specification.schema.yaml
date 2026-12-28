@@ -94,8 +94,6 @@ properties:
                     review: # human reviewer's response; empty means not yet reviewed
                       type: string
                       default: ''
-                    comment:
-                      type: string
               open_questions:
                 type: array
                 items:

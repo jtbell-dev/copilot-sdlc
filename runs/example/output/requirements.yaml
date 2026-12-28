@@ -1,10 +1,7 @@
 schema_version: '1.0'
 run_id: example
 skill: software-extract-requirements
-status: blocked
 inputs: []
+errors: []
 data:
-  goals: []
   requirements: []
-  assumptions: []
-  open_questions: []

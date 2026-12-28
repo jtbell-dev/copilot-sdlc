@@ -1,4 +1,4 @@
-# Enforces software-{verb}-{output} naming across skills, schemas, artifacts, and pipeline.yaml.
+# Enforces software-{verb}-{output} naming across skills, schemas, artifacts, and pipeline.yaml (step IDs equal {output} except those in $stepIds).
 $root = Split-Path -Parent $PSScriptRoot
 $errors = New-Object System.Collections.Generic.List[string]
 $outputs = @{}
@@ -32,9 +32,13 @@ foreach ($file in Get-ChildItem (Join-Path $root 'runs') -Recurse -Filter '*.yam
 }
 
 $pipeline = Get-Content (Join-Path $root 'pipeline.yaml') -Raw
+# Step IDs that intentionally differ from the skill's {output}.
+$stepIds = @{ solution = 'development' }
+
 foreach ($output in $outputs.Keys) {
-    if ($pipeline -notmatch "(?m)^  - $output\s*$") { $errors.Add("pipeline.yaml: steps missing '$output'") }
-    if ($pipeline -notmatch "(?m)^  ${output}: \.github/skills/$($outputs[$output])\s*$") { $errors.Add("pipeline.yaml: skills.$output must be .github/skills/$($outputs[$output])") }
+    $step = if ($stepIds.ContainsKey($output)) { $stepIds[$output] } else { $output }
+    if ($pipeline -notmatch "(?m)^  - $step\s*$") { $errors.Add("pipeline.yaml: steps missing '$step'") }
+    if ($pipeline -notmatch "(?m)^  ${step}: \.github/skills/$($outputs[$output])\s*$") { $errors.Add("pipeline.yaml: skills.$step must be .github/skills/$($outputs[$output])") }
 }
 
 if ($errors.Count) { $errors | ForEach-Object { Write-Error $_ -ErrorAction Continue }; exit 1 }

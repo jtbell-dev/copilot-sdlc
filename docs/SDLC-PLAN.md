@@ -22,6 +22,8 @@ Each iteration is one small experiment: write the instructions, run them, observ
 - **Write:** one-paragraph Role, Task, Context, Constraints for `requirements`, `specification`, and `verify`. Leave the others as TODO.
 - **Run:** invoke each skill by hand in Copilot chat; save the YAML to `runs/<id>/output/`.
 - **Observe:** where output was vague, where intervention was needed, what the previous stage should have said.
+- **Decision:** shared error-handling logic lives in `contracts/error-handling.md`, which each skill references as an input. Errors are recorded in each artifact's top-level `errors` array, and the next skill stops if that array is not empty. Moving the mechanical parts (gating the next step) into `pipeline.yaml` and the orchestrator is deferred until a runner exists.
+- **Open issue:** new requirements may arise during human interaction and judgement (for example, while reviewing assumptions, open questions, or specification output). The pipeline needs a way to accommodate them, such as feeding them back into `requirements`. The approach is not decided and need not be solved in Iteration 1.
 - **Done when:** three artifacts exist with a note on each gap.
 
 ## Iteration 2: Evaluation criteria

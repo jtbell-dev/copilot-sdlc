@@ -7,7 +7,7 @@ steps:
   - specification
   - design
   - tasks
-  - implementation
+  - development
   - verification
   - review
 skills:
@@ -15,7 +15,7 @@ skills:
   specification: .github/skills/software-define-specification
   design: .github/skills/software-define-design
   tasks: .github/skills/software-decompose-tasks
-  implementation: .github/skills/software-implement-implementation
+  development: .github/skills/software-develop-solution
   verification: .github/skills/software-verify-verification
   review: .github/skills/software-assess-review
 defaults:
